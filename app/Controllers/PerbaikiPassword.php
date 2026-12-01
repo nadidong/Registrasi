@@ -8,33 +8,40 @@ class PerbaikiPassword extends BaseController
 {
     public function index()
     {
-        if (ENVIRONMENT === 'production') {
+        if (ENVIRONMENT !== 'development') {
             return $this->response->setStatusCode(404);
         }
 
-        $akun = [
-            '3276011708900001' => 'Andi123!',
-            '3276010902880002' => 'Budi123!',
-            '3276016411950003' => 'Citra123!',
-            '3276010605920004' => 'Dimas123!',
-            '3276015301970005' => 'Eka123!',
-        ];
+        $akun = [];
+
+        for ($i = 1; $i <= 5; $i++) {
+            $nik = env("DUMMY_NIK_$i");
+            $password = env("DUMMY_PASSWORD_$i");
+
+            if (!empty($nik) && !empty($password)) {
+                $akun[$nik] = $password;
+            }
+        }
+
+        if (empty($akun)) {
+            return 'Data akun dummy tidak ditemukan di .env.';
+        }
 
         $model = new UserModel();
+        $berhasil = 0;
 
         foreach ($akun as $nik => $password) {
             $user = $model->where('nik', $nik)->first();
 
             if ($user && $user['role'] === 'peserta') {
                 $model->update($user['id'], [
-                    'password' => password_hash(
-                        $password,
-                        PASSWORD_DEFAULT
-                    ),
+                    'password' => password_hash($password, PASSWORD_DEFAULT),
                 ]);
+
+                $berhasil++;
             }
         }
 
-        return 'Proses selesai. Silakan coba login dengan akun dummy.';
+        return "Proses selesai. $berhasil akun dummy berhasil diperbarui.";
     }
 }
