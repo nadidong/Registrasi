@@ -140,3 +140,5 @@ _modules/*
 # File helper lokal
 /buat_hash.php
 /hash_password.php
+# Node.js dependencies
+/node_modules/
