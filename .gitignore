@@ -142,3 +142,6 @@ _modules/*
 /hash_password.php
 # Node.js dependencies
 /node_modules/
+
+# File backup lokal
+/app/Controllers/PerbaikiPassword_backup.php
